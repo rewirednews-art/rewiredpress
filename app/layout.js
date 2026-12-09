@@ -1,31 +1,37 @@
 import "./globals.css";
 import Link from "next/link";
-import { SECTIONS } from "../lib/wp";
+import { SITE } from "../lib/site";
+import { getRegions } from "../lib/wp";
 
+export const revalidate = 60;
 export const metadata = {
-  title: "Rewired Press | Independent news for Upstate New York",
-  description: "Independent news for Upstate New York.",
+  title: { default: `${SITE.name} — ${SITE.tagline}`, template: `%s | ${SITE.name}` },
+  description: "Rewired Press is a regional newswire serving online news publishers.",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const regions = await getRegions();
   return (
     <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,700;6..72,800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
-      </head>
       <body>
-        <div className="ticker"><div className="wrap"><b>Just in</b>Storm closings and breaking news appear here.</div></div>
-        <header className="wrap mast">
-          <Link href="/" className="logo">REWIRED <b>PRESS</b></Link>
-          <div className="tag">Independent news for Upstate New York</div>
+        <header className="masthead">
+          <div className="wrap">
+            <Link href="/" className="brand">Rewired<span>Press</span></Link>
+            <span className="tag">{SITE.tagline}</span>
+          </div>
         </header>
-        <div className="wrap"><nav aria-label="Sections">
-          {SECTIONS.map(([s, n]) => <Link key={s} href={`/section/${s}`}>{n}</Link>)}
-        </nav></div>
-        <main className="wrap">{children}</main>
-        <footer><div className="wrap">© {new Date().getFullYear()} Rewired Press. Independent local news for Upstate New York.</div></footer>
+        <div className="wrap">
+          <nav aria-label="Regions and pages">
+            <Link href="/">Latest</Link>
+            {regions.slice(0, 8).map((r) => (
+              <Link key={r.id} href={`/region/${r.slug}`}>{r.name}</Link>
+            ))}
+            <Link href="/about">About</Link>
+            <Link href="/contact">Contact</Link>
+          </nav>
+          <main>{children}</main>
+          <footer>© {new Date().getFullYear()} {SITE.name}. A regional newswire for online publishers.</footer>
+        </div>
       </body>
     </html>
   );

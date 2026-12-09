@@ -1,20 +1,21 @@
-import { posts } from "../lib/wp";
-import Card from "../lib/Card";
+import Link from "next/link";
+import ArticleList from "./ArticleList";
+import { getPosts } from "../lib/wp";
 
 export const revalidate = 60;
 
-export default async function Home() {
-  const all = await posts();
-  if (!all.length) return <div className="empty"><h2>No stories yet</h2><p>Publish a post in WordPress and it will appear here.</p></div>;
-  const [lead, ...rest] = all;
+export default async function Home({ searchParams }) {
+  const page = Math.max(1, Number((await searchParams)?.page) || 1);
+  const { posts, totalPages } = await getPosts({ page });
   return (
     <>
-      <section className="lead">
-        <Card p={lead} lead />
-        <div>{rest.slice(0, 2).map((p) => <Card key={p.id} p={p} />)}</div>
-      </section>
-      <h2 className="sec-title">Latest</h2>
-      <section className="grid">{rest.slice(2).map((p) => <Card key={p.id} p={p} />)}</section>
+      <h1>The wire</h1>
+      <p className="tag">Latest stories, ready for your newsroom.</p>
+      <ArticleList posts={posts} />
+      <div className="pager">
+        {page > 1 ? <Link href={`/?page=${page - 1}`}>← Newer</Link> : <span />}
+        {page < totalPages ? <Link href={`/?page=${page + 1}`}>Older →</Link> : <span />}
+      </div>
     </>
   );
 }
